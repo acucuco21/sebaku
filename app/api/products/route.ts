@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSellerSession, setAuthCookies } from "@/lib/auth";
 import {
   addProduct,
   deleteProduct,
@@ -44,6 +45,14 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const session = await getSellerSession();
+  if (!session) {
+    return NextResponse.json(
+      { error: "판매자 로그인이 필요합니다." },
+      { status: 401 }
+    );
+  }
+
   const body = await request.json().catch(() => null);
   const parsed = parseProductInput(body);
   if (!parsed) {
@@ -54,8 +63,12 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const product = await addProduct(parsed);
-    return NextResponse.json({ product }, { status: 201 });
+    const product = await addProduct(parsed, session.accessToken);
+    const response = NextResponse.json({ product }, { status: 201 });
+    if (session.refreshedTokens) {
+      setAuthCookies(response, session.refreshedTokens);
+    }
+    return response;
   } catch (error) {
     console.error("POST /api/products error:", error);
     return NextResponse.json(
@@ -66,6 +79,14 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
+  const session = await getSellerSession();
+  if (!session) {
+    return NextResponse.json(
+      { error: "판매자 로그인이 필요합니다." },
+      { status: 401 }
+    );
+  }
+
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") {
     return NextResponse.json({ error: "잘못된 요청입니다." }, { status: 400 });
@@ -85,7 +106,7 @@ export async function PATCH(request: NextRequest) {
   }
 
   try {
-    const updated = await updateProduct(id, parsed);
+    const updated = await updateProduct(id, parsed, session.accessToken);
     if (!updated) {
       return NextResponse.json(
         { error: "해당 상품을 찾을 수 없습니다." },
@@ -93,7 +114,11 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ product: updated });
+    const response = NextResponse.json({ product: updated });
+    if (session.refreshedTokens) {
+      setAuthCookies(response, session.refreshedTokens);
+    }
+    return response;
   } catch (error) {
     console.error("PATCH /api/products error:", error);
     return NextResponse.json(
@@ -104,6 +129,14 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const session = await getSellerSession();
+  if (!session) {
+    return NextResponse.json(
+      { error: "판매자 로그인이 필요합니다." },
+      { status: 401 }
+    );
+  }
+
   let id = request.nextUrl.searchParams.get("id") ?? "";
   if (!id) {
     const body = await request.json().catch(() => null);
@@ -124,7 +157,7 @@ export async function DELETE(request: NextRequest) {
   }
 
   try {
-    const removed = await deleteProduct(id);
+    const removed = await deleteProduct(id, session.accessToken);
     if (!removed) {
       return NextResponse.json(
         { error: "해당 상품을 찾을 수 없습니다." },
@@ -132,7 +165,11 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ ok: true });
+    const response = NextResponse.json({ ok: true });
+    if (session.refreshedTokens) {
+      setAuthCookies(response, session.refreshedTokens);
+    }
+    return response;
   } catch (error) {
     console.error("DELETE /api/products error:", error);
     return NextResponse.json(

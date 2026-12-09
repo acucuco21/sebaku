@@ -59,11 +59,15 @@ function getSupabaseConfig(): { url: string; apiKey: string } {
 
 async function supabaseFetch<T>(
   path: string,
-  init: RequestInit = {}
+  init: RequestInit = {},
+  accessToken?: string
 ): Promise<T> {
   const { url, apiKey } = getSupabaseConfig();
   const headers = new Headers(init.headers);
   headers.set("apikey", apiKey);
+  if (accessToken) {
+    headers.set("Authorization", `Bearer ${accessToken}`);
+  }
   if (!headers.has("Content-Type") && init.body) {
     headers.set("Content-Type", "application/json");
   }
@@ -105,22 +109,29 @@ export async function getProducts(): Promise<Product[]> {
   return (rows ?? []).map(mapProductRow);
 }
 
-export async function addProduct(input: {
-  name: string;
-  price: number;
-  emoji?: string;
-}): Promise<Product> {
-  const rows = await supabaseFetch<SupabaseProductRow[]>("products", {
-    method: "POST",
-    headers: {
-      Prefer: "return=representation",
+export async function addProduct(
+  input: {
+    name: string;
+    price: number;
+    emoji?: string;
+  },
+  accessToken: string
+): Promise<Product> {
+  const rows = await supabaseFetch<SupabaseProductRow[]>(
+    "products",
+    {
+      method: "POST",
+      headers: {
+        Prefer: "return=representation",
+      },
+      body: JSON.stringify({
+        name: input.name.trim(),
+        price: Math.round(input.price),
+        emoji: input.emoji?.trim() || DEFAULT_EMOJI,
+      }),
     },
-    body: JSON.stringify({
-      name: input.name.trim(),
-      price: Math.round(input.price),
-      emoji: input.emoji?.trim() || DEFAULT_EMOJI,
-    }),
-  });
+    accessToken
+  );
 
   if (!rows || rows.length === 0) {
     throw new Error("상품을 저장하지 못했습니다.");
@@ -131,7 +142,8 @@ export async function addProduct(input: {
 
 export async function updateProduct(
   id: string,
-  input: { name: string; price: number; emoji?: string }
+  input: { name: string; price: number; emoji?: string },
+  accessToken: string
 ): Promise<Product | null> {
   const payload: Record<string, unknown> = {
     name: input.name.trim(),
@@ -149,7 +161,8 @@ export async function updateProduct(
         Prefer: "return=representation",
       },
       body: JSON.stringify(payload),
-    }
+    },
+    accessToken
   );
 
   if (!rows || rows.length === 0) {
@@ -159,7 +172,10 @@ export async function updateProduct(
   return mapProductRow(rows[0]);
 }
 
-export async function deleteProduct(id: string): Promise<boolean> {
+export async function deleteProduct(
+  id: string,
+  accessToken: string
+): Promise<boolean> {
   const rows = await supabaseFetch<SupabaseProductRow[]>(
     `products?id=eq.${encodeURIComponent(id)}&select=id`,
     {
@@ -167,7 +183,8 @@ export async function deleteProduct(id: string): Promise<boolean> {
       headers: {
         Prefer: "return=representation",
       },
-    }
+    },
+    accessToken
   );
 
   return Array.isArray(rows) && rows.length > 0;

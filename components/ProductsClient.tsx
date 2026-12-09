@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { Product } from "@/lib/store";
 import { DEFAULT_EMOJI, EMOJI_PRESETS, formatWon } from "@/lib/format";
 
@@ -8,11 +8,24 @@ interface ProductsClientProps {
   initialProducts: Product[];
 }
 
+type AuthStatus = "loading" | "unauthenticated" | "authenticated";
+
 export default function ProductsClient({
   initialProducts,
 }: ProductsClientProps) {
+  const [authStatus, setAuthStatus] = useState<AuthStatus>("loading");
+  const [sellerEmail, setSellerEmail] = useState("");
+
+  // 로그인 폼 상태
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  // 상품 목록 상태
   const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [isLoading, setIsLoading] = useState(initialProducts.length === 0);
+  const [isLoading, setIsLoading] = useState(false);
 
   // 새 상품 추가 상태
   const [newName, setNewName] = useState("");
@@ -31,23 +44,109 @@ export default function ProductsClient({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const loadProducts = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const response = await fetch("/api/products", { cache: "no-store" });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (data && Array.isArray(data.products)) {
+        setProducts(data.products);
+      }
+    } catch {
+      // ignore initial load failure
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     let active = true;
-    fetch("/api/products", { cache: "no-store" })
+    fetch("/api/auth/me", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (active && data && Array.isArray(data.products)) {
-          setProducts(data.products);
+        if (!active) return;
+        if (data?.authenticated && data.user?.email) {
+          setSellerEmail(data.user.email);
+          setAuthStatus("authenticated");
+          void loadProducts();
+        } else {
+          setAuthStatus("unauthenticated");
         }
       })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setIsLoading(false);
+      .catch(() => {
+        if (active) setAuthStatus("unauthenticated");
       });
+
     return () => {
       active = false;
     };
-  }, []);
+  }, [loadProducts]);
+
+  function handleExpiredSession() {
+    setAuthStatus("unauthenticated");
+    setSellerEmail("");
+    setProducts([]);
+    setEditingId(null);
+    setConfirmDeleteId(null);
+    setErrorMsg(null);
+    setLoginError("로그인이 만료되었습니다. 다시 로그인해 주세요.");
+  }
+
+  async function handleLogin(e: FormEvent) {
+    e.preventDefault();
+    if (isLoggingIn) return;
+    setLoginError(null);
+
+    if (!loginEmail.trim() || !loginPassword) {
+      setLoginError("이메일과 비밀번호를 입력해 주세요.");
+      return;
+    }
+
+    setIsLoggingIn(true);
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: loginEmail.trim(),
+          password: loginPassword,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setLoginError(data.error || "로그인에 실패했습니다.");
+        return;
+      }
+
+      setSellerEmail(data.user?.email ?? loginEmail.trim());
+      setLoginPassword("");
+      setAuthStatus("authenticated");
+      setErrorMsg(null);
+      await loadProducts();
+    } catch {
+      setLoginError("서버와 통신하지 못했습니다.");
+    } finally {
+      setIsLoggingIn(false);
+    }
+  }
+
+  async function handleLogout() {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      setAuthStatus("unauthenticated");
+      setSellerEmail("");
+      setProducts([]);
+      setEditingId(null);
+      setConfirmDeleteId(null);
+      setErrorMsg(null);
+      setLoginError(null);
+      setIsLoggingOut(false);
+    }
+  }
 
   async function handleAddProduct(e: FormEvent) {
     e.preventDefault();
@@ -71,6 +170,10 @@ export default function ProductsClient({
           emoji: newEmoji,
         }),
       });
+      if (response.status === 401) {
+        handleExpiredSession();
+        return;
+      }
       const data = await response.json();
       if (!response.ok) {
         setErrorMsg(data.error || "상품 추가에 실패했습니다.");
@@ -123,6 +226,10 @@ export default function ProductsClient({
           emoji: editEmoji,
         }),
       });
+      if (response.status === 401) {
+        handleExpiredSession();
+        return;
+      }
       const data = await response.json();
       if (!response.ok) {
         setErrorMsg(data.error || "상품 수정에 실패했습니다.");
@@ -147,6 +254,10 @@ export default function ProductsClient({
         `/api/products?id=${encodeURIComponent(id)}`,
         { method: "DELETE" }
       );
+      if (response.status === 401) {
+        handleExpiredSession();
+        return;
+      }
       const data = await response.json();
       if (!response.ok) {
         setErrorMsg(data.error || "상품 삭제에 실패했습니다.");
@@ -159,11 +270,116 @@ export default function ProductsClient({
     }
   }
 
+  if (authStatus === "loading") {
+    return (
+      <div className="max-w-md mx-auto mt-8 rounded-3xl border border-[#EAD7C3] bg-white p-8 text-center shadow-xs">
+        <p className="text-3xl mb-2">🍪</p>
+        <p className="text-sm font-semibold text-[#795548]">
+          판매자 로그인 상태를 확인하는 중...
+        </p>
+      </div>
+    );
+  }
+
+  if (authStatus === "unauthenticated") {
+    return (
+      <div className="max-w-md mx-auto mt-4 sm:mt-8">
+        <section className="rounded-3xl border border-[#EAD7C3] bg-white p-6 shadow-xs space-y-5">
+          <div className="text-center space-y-1.5">
+            <p className="text-4xl" aria-hidden="true">
+              🔐
+            </p>
+            <h1 className="font-[family-name:var(--font-display)] text-2xl text-[#5C3A21]">
+              판매자 로그인
+            </h1>
+            <p className="text-xs sm:text-sm text-[#795548]">
+              상품 추가·수정·삭제는 로그인한 판매자만 이용할 수 있습니다.
+            </p>
+          </div>
+
+          {loginError && (
+            <div
+              role="alert"
+              className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm font-semibold text-[#991B1B]"
+            >
+              ⚠️ {loginError}
+            </div>
+          )}
+
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label
+                htmlFor="seller-email"
+                className="block text-xs font-bold text-[#795548] mb-1.5"
+              >
+                판매자 이메일
+              </label>
+              <input
+                id="seller-email"
+                type="email"
+                autoComplete="email"
+                required
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                placeholder="seller@example.com"
+                className="w-full rounded-xl border border-[#EAD7C3] bg-[#FFFDF9] px-3.5 py-2.5 text-sm text-[#3E2723] placeholder:text-[#B8A28E] focus:border-[#D97706] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="seller-password"
+                className="block text-xs font-bold text-[#795548] mb-1.5"
+              >
+                비밀번호
+              </label>
+              <input
+                id="seller-password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                placeholder="비밀번호 입력"
+                className="w-full rounded-xl border border-[#EAD7C3] bg-[#FFFDF9] px-3.5 py-2.5 text-sm text-[#3E2723] placeholder:text-[#B8A28E] focus:border-[#D97706] focus:outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isLoggingIn}
+              className="w-full rounded-2xl bg-[#D97706] py-3.5 text-sm font-extrabold text-white shadow-xs hover:bg-[#B45309] disabled:opacity-60 transition-colors"
+            >
+              {isLoggingIn ? "로그인 중..." : "판매자 로그인"}
+            </button>
+          </form>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
-      <h1 className="font-[family-name:var(--font-display)] text-2xl text-[#5C3A21]">
-        상품 관리
-      </h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-[family-name:var(--font-display)] text-2xl text-[#5C3A21]">
+          상품 관리
+        </h1>
+
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#EAD7C3] bg-[#FDF2E4] px-3 py-1.5 text-xs font-bold text-[#5C3A21]">
+            <span aria-hidden="true">👤</span>
+            <span>{sellerEmail}</span>
+          </span>
+          <button
+            type="button"
+            disabled={isLoggingOut}
+            onClick={handleLogout}
+            className="rounded-xl border border-[#EAD7C3] bg-white px-3 py-1.5 text-xs font-bold text-[#795548] hover:bg-[#FDF2E4] disabled:opacity-60 transition-colors"
+          >
+            {isLoggingOut ? "로그아웃 중..." : "로그아웃"}
+          </button>
+        </div>
+      </div>
 
       {errorMsg && (
         <div

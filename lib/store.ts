@@ -22,133 +22,185 @@ export interface SaleRecord {
   totalAmount: number;
 }
 
-interface SebakuMemoryStore {
-  products: Product[];
-  sales: SaleRecord[];
-  nextProductSeq: number;
-  nextSaleSeq: number;
+interface SupabaseProductRow {
+  id: string;
+  name: string;
+  price: number;
+  emoji: string;
 }
 
-const INITIAL_PRODUCTS: Product[] = [
-  { id: "cookie-1", name: "호두초코쿠키(5개입)", price: 5000, emoji: "🍪" },
-  { id: "cookie-2", name: "호두크렌베리쿠키(5개입)", price: 5000, emoji: "🫐" },
-  { id: "cookie-3", name: "아몬드쿠키(5개입)", price: 5000, emoji: "🥜" },
-];
-
-declare global {
-  var __sebakuStore: SebakuMemoryStore | undefined;
+interface SupabaseSaleItemRow {
+  product_id: string;
+  name: string;
+  emoji: string;
+  price: number;
+  quantity: number;
 }
 
-function getStore(): SebakuMemoryStore {
-  if (!globalThis.__sebakuStore) {
-    globalThis.__sebakuStore = {
-      products: INITIAL_PRODUCTS.map((p) => ({ ...p })),
-      sales: [],
-      nextProductSeq: 4,
-      nextSaleSeq: 1,
-    };
+interface SupabaseSaleRow {
+  id: string;
+  created_at: string;
+  total_amount: number;
+  sale_items?: SupabaseSaleItemRow[];
+}
+
+function getSupabaseConfig(): { url: string; apiKey: string } {
+  const url = process.env.SUPABASE_URL?.replace(/\/+$/, "");
+  const apiKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+
+  if (!url || !apiKey) {
+    throw new Error(
+      "SUPABASE_URL 또는 SUPABASE_PUBLISHABLE_KEY 환경 변수가 설정되지 않았습니다."
+    );
   }
-  return globalThis.__sebakuStore;
+
+  return { url, apiKey };
 }
 
-export function getProducts(): Product[] {
-  return getStore().products.map((p) => ({ ...p }));
+async function supabaseFetch<T>(
+  path: string,
+  init: RequestInit = {}
+): Promise<T> {
+  const { url, apiKey } = getSupabaseConfig();
+  const headers = new Headers(init.headers);
+  headers.set("apikey", apiKey);
+  if (!headers.has("Content-Type") && init.body) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const response = await fetch(`${url}/rest/v1/${path}`, {
+    ...init,
+    headers,
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text().catch(() => "");
+    throw new Error(
+      `Supabase 요청 실패 (${response.status}): ${errorText || response.statusText}`
+    );
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  const text = await response.text();
+  return (text ? JSON.parse(text) : null) as T;
 }
 
-export function addProduct(input: {
+function mapProductRow(row: SupabaseProductRow): Product {
+  return {
+    id: row.id,
+    name: row.name,
+    price: row.price,
+    emoji: row.emoji,
+  };
+}
+
+export async function getProducts(): Promise<Product[]> {
+  const rows = await supabaseFetch<SupabaseProductRow[]>(
+    "products?select=id,name,price,emoji&order=created_at.asc,id.asc"
+  );
+  return (rows ?? []).map(mapProductRow);
+}
+
+export async function addProduct(input: {
   name: string;
   price: number;
   emoji?: string;
-}): Product {
-  const store = getStore();
-  const product: Product = {
-    id: `cookie-${store.nextProductSeq++}`,
-    name: input.name.trim(),
-    price: Math.round(input.price),
-    emoji: input.emoji?.trim() || DEFAULT_EMOJI,
-  };
-  store.products.push(product);
-  return { ...product };
+}): Promise<Product> {
+  const rows = await supabaseFetch<SupabaseProductRow[]>("products", {
+    method: "POST",
+    headers: {
+      Prefer: "return=representation",
+    },
+    body: JSON.stringify({
+      name: input.name.trim(),
+      price: Math.round(input.price),
+      emoji: input.emoji?.trim() || DEFAULT_EMOJI,
+    }),
+  });
+
+  if (!rows || rows.length === 0) {
+    throw new Error("상품을 저장하지 못했습니다.");
+  }
+
+  return mapProductRow(rows[0]);
 }
 
-export function updateProduct(
+export async function updateProduct(
   id: string,
   input: { name: string; price: number; emoji?: string }
-): Product | null {
-  const store = getStore();
-  const target = store.products.find((p) => p.id === id);
-  if (!target) return null;
-
-  target.name = input.name.trim();
-  target.price = Math.round(input.price);
+): Promise<Product | null> {
+  const payload: Record<string, unknown> = {
+    name: input.name.trim(),
+    price: Math.round(input.price),
+  };
   if (input.emoji?.trim()) {
-    target.emoji = input.emoji.trim();
-  }
-  return { ...target };
-}
-
-export function deleteProduct(id: string): boolean {
-  const store = getStore();
-  const idx = store.products.findIndex((p) => p.id === id);
-  if (idx === -1) return false;
-  store.products.splice(idx, 1);
-  return true;
-}
-
-export function getSales(): SaleRecord[] {
-  return getStore().sales.map((sale) => ({
-    ...sale,
-    items: sale.items.map((item) => ({ ...item })),
-  }));
-}
-
-export function addSale(
-  itemsInput: { productId: string; quantity: number }[]
-): SaleRecord | null {
-  const store = getStore();
-  const resolvedItems: SaleItem[] = [];
-
-  for (const entry of itemsInput) {
-    if (!Number.isInteger(entry.quantity) || entry.quantity <= 0) {
-      continue;
-    }
-    const product = store.products.find((p) => p.id === entry.productId);
-    if (!product) {
-      continue;
-    }
-    const existing = resolvedItems.find((item) => item.productId === product.id);
-    if (existing) {
-      existing.quantity += entry.quantity;
-    } else {
-      resolvedItems.push({
-        productId: product.id,
-        name: product.name,
-        emoji: product.emoji,
-        price: product.price,
-        quantity: entry.quantity,
-      });
-    }
+    payload.emoji = input.emoji.trim();
   }
 
-  if (resolvedItems.length === 0) {
+  const rows = await supabaseFetch<SupabaseProductRow[]>(
+    `products?id=eq.${encodeURIComponent(id)}&select=id,name,price,emoji`,
+    {
+      method: "PATCH",
+      headers: {
+        Prefer: "return=representation",
+      },
+      body: JSON.stringify(payload),
+    }
+  );
+
+  if (!rows || rows.length === 0) {
     return null;
   }
 
-  const totalAmount = resolvedItems.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
+  return mapProductRow(rows[0]);
+}
+
+export async function deleteProduct(id: string): Promise<boolean> {
+  const rows = await supabaseFetch<SupabaseProductRow[]>(
+    `products?id=eq.${encodeURIComponent(id)}&select=id`,
+    {
+      method: "DELETE",
+      headers: {
+        Prefer: "return=representation",
+      },
+    }
   );
 
-  const record: SaleRecord = {
-    id: `sale-${store.nextSaleSeq++}`,
-    createdAt: new Date().toISOString(),
-    items: resolvedItems,
-    totalAmount,
-  };
+  return Array.isArray(rows) && rows.length > 0;
+}
 
-  store.sales.unshift(record);
-  return {
-    ...record,
-    items: record.items.map((item) => ({ ...item })),
-  };
+export async function getSales(): Promise<SaleRecord[]> {
+  const rows = await supabaseFetch<SupabaseSaleRow[]>(
+    "sales?select=id,created_at,total_amount,sale_items(product_id,name,emoji,price,quantity)&order=created_at.desc"
+  );
+
+  return (rows ?? []).map((row) => ({
+    id: row.id,
+    createdAt: row.created_at,
+    totalAmount: row.total_amount,
+    items: (row.sale_items ?? []).map((item) => ({
+      productId: item.product_id,
+      name: item.name,
+      emoji: item.emoji,
+      price: item.price,
+      quantity: item.quantity,
+    })),
+  }));
+}
+
+export async function addSale(
+  itemsInput: { productId: string; quantity: number }[]
+): Promise<SaleRecord | null> {
+  const result = await supabaseFetch<SaleRecord | null>("rpc/create_sale", {
+    method: "POST",
+    body: JSON.stringify({
+      p_items: itemsInput,
+    }),
+  });
+
+  return result ?? null;
 }

@@ -11,44 +11,54 @@ export interface ProductSalesSummary {
 }
 
 export async function GET() {
-  const sales = getSales();
-  const todaySales = sales.filter((sale) => isTodayKST(sale.createdAt));
+  try {
+    const sales = await getSales();
+    const todaySales = sales.filter((sale) => isTodayKST(sale.createdAt));
 
-  const todayTotalAmount = todaySales.reduce(
-    (sum, sale) => sum + sale.totalAmount,
-    0
-  );
+    const todayTotalAmount = todaySales.reduce(
+      (sum, sale) => sum + sale.totalAmount,
+      0
+    );
 
-  const summaryMap = new Map<string, ProductSalesSummary>();
-  for (const sale of todaySales) {
-    for (const item of sale.items) {
-      const existing = summaryMap.get(item.productId);
-      if (existing) {
-        existing.quantity += item.quantity;
-        existing.amount += item.price * item.quantity;
-      } else {
-        summaryMap.set(item.productId, {
-          productId: item.productId,
-          name: item.name,
-          emoji: item.emoji,
-          quantity: item.quantity,
-          amount: item.price * item.quantity,
-        });
+    const summaryMap = new Map<string, ProductSalesSummary>();
+    for (const sale of todaySales) {
+      for (const item of sale.items) {
+        const existing = summaryMap.get(item.productId);
+        if (existing) {
+          existing.quantity += item.quantity;
+          existing.amount += item.price * item.quantity;
+        } else {
+          summaryMap.set(item.productId, {
+            productId: item.productId,
+            name: item.name,
+            emoji: item.emoji,
+            quantity: item.quantity,
+            amount: item.price * item.quantity,
+          });
+        }
       }
     }
-  }
 
-  return NextResponse.json({
-    sales,
-    todayTotalAmount,
-    todayProductSummary: Array.from(summaryMap.values()),
-  });
+    return NextResponse.json({
+      sales,
+      todayTotalAmount,
+      todayProductSummary: Array.from(summaryMap.values()),
+    });
+  } catch (error) {
+    console.error("GET /api/sales error:", error);
+    return NextResponse.json(
+      { error: "판매 기록을 불러오지 못했습니다." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   const rawItems =
-    body && typeof body === "object" && Array.isArray((body as Record<string, unknown>).items)
+    body &&
+    typeof body === "object" &&
+    Array.isArray((body as Record<string, unknown>).items)
       ? ((body as Record<string, unknown>).items as unknown[])
       : null;
 
@@ -72,13 +82,21 @@ export async function POST(request: NextRequest) {
       quantity: Math.floor(item.quantity),
     }));
 
-  const record = addSale(normalized);
-  if (!record) {
+  try {
+    const record = await addSale(normalized);
+    if (!record) {
+      return NextResponse.json(
+        { error: "유효한 판매 상품이 없습니다. 상품을 다시 확인해 주세요." },
+        { status: 400 }
+      );
+    }
+
+    return NextResponse.json({ sale: record }, { status: 201 });
+  } catch (error) {
+    console.error("POST /api/sales error:", error);
     return NextResponse.json(
-      { error: "유효한 판매 상품이 없습니다. 상품을 다시 확인해 주세요." },
-      { status: 400 }
+      { error: "판매 기록을 저장하지 못했습니다." },
+      { status: 500 }
     );
   }
-
-  return NextResponse.json({ sale: record }, { status: 201 });
 }

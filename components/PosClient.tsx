@@ -11,6 +11,7 @@ interface PosClientProps {
 
 export default function PosClient({ initialProducts }: PosClientProps) {
   const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [isLoading, setIsLoading] = useState(initialProducts.length === 0);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
@@ -28,7 +29,10 @@ export default function PosClient({ initialProducts }: PosClientProps) {
           setProducts(data.products);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -152,7 +156,12 @@ export default function PosClient({ initialProducts }: PosClientProps) {
             </span>
           </div>
 
-          {products.length === 0 ? (
+          {isLoading ? (
+            <div className="rounded-3xl border border-[#EAD7C3] bg-white p-10 text-center text-[#8D6E63]">
+              <p className="text-3xl mb-2">🍪</p>
+              <p className="text-sm font-semibold">쿠키 목록을 불러오는 중...</p>
+            </div>
+          ) : products.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-[#DFC7AE] bg-white p-10 text-center">
               <p className="text-4xl mb-3">🍪</p>
               <p className="font-semibold text-[#5C3A21] mb-2">

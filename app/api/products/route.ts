@@ -20,7 +20,8 @@ function parseProductInput(body: unknown): {
       : typeof record.price === "string"
         ? Number(record.price.replaceAll(",", "").trim())
         : NaN;
-  const emoji = typeof record.emoji === "string" ? record.emoji.trim() : undefined;
+  const emoji =
+    typeof record.emoji === "string" ? record.emoji.trim() : undefined;
 
   if (!name || !Number.isFinite(price) || price < 0) {
     return null;
@@ -30,7 +31,16 @@ function parseProductInput(body: unknown): {
 }
 
 export async function GET() {
-  return NextResponse.json({ products: getProducts() });
+  try {
+    const products = await getProducts();
+    return NextResponse.json({ products });
+  } catch (error) {
+    console.error("GET /api/products error:", error);
+    return NextResponse.json(
+      { error: "상품 목록을 불러오지 못했습니다." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -43,8 +53,16 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const product = addProduct(parsed);
-  return NextResponse.json({ product }, { status: 201 });
+  try {
+    const product = await addProduct(parsed);
+    return NextResponse.json({ product }, { status: 201 });
+  } catch (error) {
+    console.error("POST /api/products error:", error);
+    return NextResponse.json(
+      { error: "상품을 추가하지 못했습니다." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function PATCH(request: NextRequest) {
@@ -66,37 +84,60 @@ export async function PATCH(request: NextRequest) {
     );
   }
 
-  const updated = updateProduct(id, parsed);
-  if (!updated) {
+  try {
+    const updated = await updateProduct(id, parsed);
+    if (!updated) {
+      return NextResponse.json(
+        { error: "해당 상품을 찾을 수 없습니다." },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ product: updated });
+  } catch (error) {
+    console.error("PATCH /api/products error:", error);
     return NextResponse.json(
-      { error: "해당 상품을 찾을 수 없습니다." },
-      { status: 404 }
+      { error: "상품을 수정하지 못했습니다." },
+      { status: 500 }
     );
   }
-
-  return NextResponse.json({ product: updated });
 }
 
 export async function DELETE(request: NextRequest) {
   let id = request.nextUrl.searchParams.get("id") ?? "";
   if (!id) {
     const body = await request.json().catch(() => null);
-    if (body && typeof body === "object" && typeof (body as Record<string, unknown>).id === "string") {
+    if (
+      body &&
+      typeof body === "object" &&
+      typeof (body as Record<string, unknown>).id === "string"
+    ) {
       id = (body as Record<string, unknown>).id as string;
     }
   }
 
   if (!id) {
-    return NextResponse.json({ error: "상품 ID가 필요합니다." }, { status: 400 });
-  }
-
-  const removed = deleteProduct(id);
-  if (!removed) {
     return NextResponse.json(
-      { error: "해당 상품을 찾을 수 없습니다." },
-      { status: 404 }
+      { error: "상품 ID가 필요합니다." },
+      { status: 400 }
     );
   }
 
-  return NextResponse.json({ ok: true });
+  try {
+    const removed = await deleteProduct(id);
+    if (!removed) {
+      return NextResponse.json(
+        { error: "해당 상품을 찾을 수 없습니다." },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("DELETE /api/products error:", error);
+    return NextResponse.json(
+      { error: "상품을 삭제하지 못했습니다." },
+      { status: 500 }
+    );
+  }
 }

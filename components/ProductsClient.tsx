@@ -12,6 +12,7 @@ export default function ProductsClient({
   initialProducts,
 }: ProductsClientProps) {
   const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [isLoading, setIsLoading] = useState(initialProducts.length === 0);
 
   // 새 상품 추가 상태
   const [newName, setNewName] = useState("");
@@ -39,7 +40,10 @@ export default function ProductsClient({
           setProducts(data.products);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -255,7 +259,11 @@ export default function ProductsClient({
           </h2>
         </div>
 
-        {products.length === 0 ? (
+        {isLoading ? (
+          <div className="p-10 text-center text-[#8D6E63] text-sm">
+            상품 목록을 불러오는 중...
+          </div>
+        ) : products.length === 0 ? (
           <div className="p-10 text-center text-[#8D6E63] text-sm">
             등록된 상품이 없습니다. 위에서 새 쿠키를 추가해 보세요.
           </div>

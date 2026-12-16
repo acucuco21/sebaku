@@ -392,12 +392,13 @@
     </section>${homeSections()}`;
   }
 
-  function pageHero(title, description, crumb = title) {
-    return `<section class="page-hero"><div class="container page-hero-inner"><div class="page-hero-copy"><span class="eyebrow">kongne market</span><h1 class="page-title">${title}</h1><p>${description}</p></div><div class="breadcrumb"><a href="#home">홈</a>${icon.right}<span>${crumb}</span></div></div></section>`;
+  function pageHero(title, description, crumb = title, photo = '') {
+    const heroAttr = photo ? ` class="page-hero page-hero-photo" style="--page-hero-img: url('images/${escapeHTML(photo)}')"` : ' class="page-hero"';
+    return `<section${heroAttr}><div class="container page-hero-inner"><div class="page-hero-copy"><span class="eyebrow">kongne market</span><h1 class="page-title">${title}</h1><p>${description}</p></div><div class="breadcrumb"><a href="#home">홈</a>${icon.right}<span>${crumb}</span></div></div></section>`;
   }
 
   function about() {
-    return `${pageHero('콩네상점 소개', '일을 통해 자립의 힘을 기르고, 함께 만든 가치를 이웃과 나눕니다.')}
+    return `${pageHero('콩네상점 소개', '일을 통해 자립의 힘을 기르고, 함께 만든 가치를 이웃과 나눕니다.', '콩네상점 소개', 'page-hero-about.jpg')}
       <section class="section"><div class="container about-intro"><div><span class="eyebrow">learning through work</span><h2>삶에 필요한 힘을<br>직접 해보며 배웁니다</h2><p>${escapeHTML(state.content.aboutIntro || DEFAULT_CONTENT.aboutIntro)}</p><p>함께 일하고 서로의 생각을 나누는 과정에서 책임감과 협력, 문제를 해결하는 힘도 자라납니다.</p><a class="button button-dark button-small" href="#products">학생들의 상품 만나기 ${icon.arrow}</a></div><div class="about-illustration"><img class="about-photo" src="images/about-workshop.jpg" width="1200" height="750" alt="학생들이 함께 쿠키 반죽을 만들고 있는 모습" loading="lazy" decoding="async"></div></div></section>
       <section class="section section-soft"><div class="container"><div class="section-heading"><div><span class="eyebrow">student workshops</span><h2>세 가지 작업장</h2></div><p>학생들은 각자의 적성과 관심에 맞는 작업장에서 실제적인 활동을 펼칩니다. 각 작업장을 눌러 자세한 이야기를 만나보세요.</p></div><div class="workshop-detail-grid">${workshops.map((w) => `<a class="workshop-detail workshop-detail-link" id="workshop-${w.id}" href="#workshop/${w.id}"><div class="tile-art">${shopImage(w.art, `${w.name} 작업장`)}</div><div class="workshop-detail-body"><span class="eyebrow">${escapeHTML(w.name)}</span><h3>${escapeHTML(w.title)}</h3><p>${escapeHTML(w.summary)}</p><div class="workshop-detail-foot"><p class="tagline">${w.id === 'sebaku' ? '위생 · 품질 · 고객 응대' : w.id === 'silso' ? '기획 · 수공예 · 디자인' : '생태 감수성 · 협동 · 책임'}</p><span class="workshop-more">소개 보기 ${icon.arrow}</span></div></div></a>`).join('')}</div></div></section>
       <section class="section"><div class="container"><div class="section-heading"><div><span class="eyebrow">what we learn</span><h2>일을 통해 배우는 가치</h2></div></div><div class="value-grid">
@@ -415,7 +416,7 @@
     if (!workshop || !story) return about();
     const others = workshops.filter((w) => w.id !== workshop.id);
     const hasStory = Boolean(story.quote || story.paragraphs.length || story.closing);
-    return `<section class="page-hero"><div class="container page-hero-inner"><div class="page-hero-copy"><span class="eyebrow">${escapeHTML(story.eyebrow)}</span><h1 class="page-title">${escapeHTML(workshop.name)}</h1><p>${escapeHTML(story.subtitle)} · ${escapeHTML(story.tagline)}</p></div><div class="breadcrumb"><a href="#home">홈</a>${icon.right}<a href="#about">소개</a>${icon.right}<span>${escapeHTML(workshop.name)}</span></div></div></section>
+    return `<section class="page-hero page-hero-photo" style="--page-hero-img: url('images/workshop-${workshop.id}-1.jpg')"><div class="container page-hero-inner"><div class="page-hero-copy"><span class="eyebrow">${escapeHTML(story.eyebrow)}</span><h1 class="page-title">${escapeHTML(workshop.name)}</h1><p>${escapeHTML(story.subtitle)} · ${escapeHTML(story.tagline)}</p></div><div class="breadcrumb"><a href="#home">홈</a>${icon.right}<a href="#about">소개</a>${icon.right}<span>${escapeHTML(workshop.name)}</span></div></div></section>
       <section class="section"><div class="container workshop-story-layout">
         <div class="workshop-story-visual">${shopImage(workshop.art, `${workshop.name} 작업장 대표 사진`, true)}</div>
         <div class="workshop-story-content">
@@ -438,14 +439,28 @@
       </div></section>`;
   }
 
+  const EVENT_PHOTOS = [
+    { match: '꿈을꾸시게', file: 'news-ggum.jpg', alt: '꿈을꾸시게 축제형 마켓 단체 사진' },
+    { match: '꿈백화점', file: 'news-cafe.jpg', alt: '꿈백화점 일일 카페 판매 현장' },
+    { match: '교육공유회', file: 'news-concert.jpg', alt: '샬롬자유학교 행사 및 공연 현장' },
+  ];
+
+  function eventPhotoFor(title, index) {
+    return EVENT_PHOTOS.find((entry) => String(title || '').includes(entry.match)) || EVENT_PHOTOS[index % EVENT_PHOTOS.length];
+  }
+
   function newsPage() {
-    return `${pageHero('행사와 새소식', '콩네상점의 활동과 학교 장터 소식을 소개합니다.', '새소식')}
-      <section class="section"><div class="container"><div class="news-event-grid">${(state.content.events?.length ? state.content.events : SITE_CONFIG.events).map((item) => `<article class="news-event"><span class="eyebrow">${escapeHTML(item.label)}</span><h2>${escapeHTML(item.title)}</h2><p>${escapeHTML(item.description)}</p></article>`).join('')}</div><div class="news-empty"><strong>일정 안내</strong><p>행사 날짜, 참여 방법, 쿠폰이나 판매 목표는 해마다 달라질 수 있습니다. 학교에서 확인한 최신 정보를 이 영역에 등록해 주세요.</p></div></div></section>`;
+    const events = state.content.events?.length ? state.content.events : SITE_CONFIG.events;
+    return `${pageHero('행사와 새소식', '콩네상점의 활동과 학교 장터 소식을 소개합니다.', '새소식', 'news-ggum.jpg')}
+      <section class="section"><div class="container"><div class="news-event-grid">${events.map((item, idx) => {
+        const photo = eventPhotoFor(item.title, idx);
+        return `<article class="news-event news-event-with-photo"><div class="news-event-media"><img src="images/${photo.file}" alt="${escapeHTML(photo.alt)}" loading="lazy" decoding="async"></div><div class="news-event-body"><span class="eyebrow">${escapeHTML(item.label)}</span><h2>${escapeHTML(item.title)}</h2><p>${escapeHTML(item.description)}</p></div></article>`;
+      }).join('')}</div><div class="news-empty"><strong>일정 안내</strong><p>행사 날짜, 참여 방법, 쿠폰이나 판매 목표는 해마다 달라질 수 있습니다. 학교에서 확인한 최신 정보를 이 영역에 등록해 주세요.</p></div></div></section>`;
   }
 
   function productsPage() {
     const categories = [{ id: 'all', label: '전체 상품' }, ...workshops.map((w) => ({ id: w.id, label: w.name }))];
-    return `${pageHero('상품 둘러보기', '세바쿠, 낭만농부, 실소의 상품을 만나보세요.')}
+    return `${pageHero('상품 둘러보기', '세바쿠, 낭만농부, 실소의 상품을 만나보세요.', '상품 둘러보기', 'page-hero-products.jpg')}
       <section class="page-section"><div class="container">
         ${isAdmin() ? `<div class="catalog-admin-link"><a class="button button-outline button-small" href="#manage?tab=products">상품 관리 ${icon.arrow}</a></div>` : ''}
         <div class="filter-bar"><div class="filter-chips" aria-label="작업장별 상품 필터">${categories.map((c) => `<button class="filter-chip" type="button" data-action="category" data-category="${c.id}" aria-pressed="${state.category === c.id}">${c.label}</button>`).join('')}</div><div class="catalog-controls"><label class="search-field">${icon.search}<span class="visually-hidden">상품 검색</span><input id="product-search" type="search" placeholder="상품 이름 검색" value="${escapeHTML(state.search)}" autocomplete="off"></label><label><span class="visually-hidden">상품 정렬</span><select class="select-field" id="product-sort"><option value="featured" ${state.sort === 'featured' ? 'selected' : ''}>추천순</option><option value="price-asc" ${state.sort === 'price-asc' ? 'selected' : ''}>가격 낮은순</option><option value="price-desc" ${state.sort === 'price-desc' ? 'selected' : ''}>가격 높은순</option></select></label></div></div>
@@ -647,7 +662,7 @@
   }
 
   function contactPage() {
-    return `${pageHero('콩네상점 문의', '문의와 운영 안내를 한곳에 모았습니다. 실제 연락 정보는 학교에서 확인한 뒤 등록해 주세요.')}
+    return `${pageHero('콩네상점 문의', '문의와 운영 안내를 한곳에 모았습니다. 실제 연락 정보는 학교에서 확인한 뒤 등록해 주세요.', '콩네상점 문의', 'page-hero-contact.jpg')}
       <section class="page-section"><div class="container contact-layout"><div><span class="eyebrow">help & information</span><h2 class="page-title" style="font-size:32px;margin-bottom:19px">자주 묻는 질문</h2><div class="faq-list"><article class="faq-item"><h3>콩네상점 상품은 누가 만드나요?</h3><p>샬롬자유학교 학생들이 작업장 활동을 통해 기획과 제작, 판매 과정에 참여합니다.</p></article><article class="faq-item"><h3>상품을 주문하면 어떻게 받나요?</h3><p>수령·배송 방식은 운영 안내가 확정되면 알려 드립니다.</p></article><article class="faq-item"><h3>가격과 재고는 어디서 확인하나요?</h3><p>상품 목록과 상세 화면에서 확인할 수 있어요. 가격이나 재고가 미정인 상품은 운영자가 정보를 등록한 뒤 담을 수 있습니다.</p></article></div></div><form class="form-card" data-form="contact"><h2>문의 양식 미리보기</h2><p class="form-intro">문의 전송은 아직 연결되지 않았습니다. 작성 내용은 저장되거나 전송되지 않습니다.</p><div class="form-grid"><div class="form-field"><label for="contact-name">이름</label><input class="form-control" id="contact-name" name="name" maxlength="40" placeholder="이름"></div><div class="form-field"><label for="contact-email">회신 받을 이메일</label><input class="form-control" id="contact-email" name="email" type="email" maxlength="100" placeholder="이메일"></div><div class="form-field full"><label for="contact-subject">문의 주제</label><select class="form-control" id="contact-subject" name="subject"><option>상품 문의</option><option>작업장 소개</option><option>행사 문의</option><option>기타</option></select></div><div class="form-field full"><label for="contact-message">문의 내용</label><textarea class="form-control" id="contact-message" name="message" maxlength="500" placeholder="문의 내용을 입력해 주세요"></textarea></div></div><button class="button button-dark" type="submit">전송 기능 안내 보기 ${icon.arrow}</button></form></div></section>`;
   }
 

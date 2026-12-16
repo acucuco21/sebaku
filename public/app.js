@@ -35,6 +35,61 @@
     { id: 'silso', name: '실소', title: '손끝으로 엮어내는 곳', summary: '마크라메 등 수공예 기법으로 생활 소품과 액세서리를 만들어요.', art: 'craft', theme: '#a58c74' },
   ];
 
+  const WORKSHOP_STORIES = {
+    sebaku: {
+      eyebrow: 'sebaku workshop',
+      subtitle: '세상을 바꾸는 쿠키',
+      tagline: '위생 · 품질 · 고객 응대',
+      quote: null,
+      paragraphs: [
+        '세바쿠는 ‘세상을 바꾸는 쿠키’의 줄임말입니다. 저희는 직접 만든 쿠키를 판매해 모은 돈으로 기행을 떠나 우리의 삶의 대안을 모색합니다. 그렇게 얻은 배움이 저희의 삶이 되고, 우리의 삶이 변하면 세상도 바뀔 수 있다는 믿음으로 쿠키를 만듭니다.',
+        '저희가 손수 만들어 판매하는 호두초코쿠키와 호두크랜베리쿠키는 세바쿠의 대표 상품입니다. 때때로 아몬드 쿠키나 마들렌을 특별히 만들어 선보이기도 합니다. 상품 기획부터 재료 구입과 재고 관리, 제작, 홍보, 판매와 배송에 이르기까지 모든 과정을 학생들의 힘으로 꾸려나갑니다. 또한 저희 학교를 후원해 주시는 분들께 쿠키를 전하며 감사의 마음을 표현하고, 후원 관리도 직접 맡아 진행합니다.',
+        '저희는 이러한 노작교육을 통해 쿠키를 만드는 법뿐만 아니라 노동의 값짐을 배웁니다. 쿠키 하나를 만들어 누군가에게 전하기까지의 수고를 직접 겪어보며 땀 흘려 일하는 삶의 유익을 발견하고, 몸과 마음을 함께 돌보며 성장합니다.',
+        '무엇보다 큰 배움은 우리 주변에서 노동하시는 분들의 수고를 이해하고 그분들께 감사하며 존경하는 법을 배우는 것입니다. 공부를 잘해 좋은 대학에 가는 것만이 삶의 전부가 아님을 깨닫는 것, 스스로 일하며 노동의 가치를 경험해 보는 것은 저희에게 선택이 아닌 꼭 필요한 배움입니다.',
+      ],
+      closing: '노동의 값짐을 배우는 작업장. 배운 것을 삶으로 살아내며 세상의 변화를 꿈꾸는 작업장. 그것이 세바쿠가 쿠키를 만드는 이유입니다.',
+      gallery: [
+        { file: 'workshop-sebaku-1.jpg', alt: '세바쿠 작업장에서 쿠키를 만드는 학생들' },
+        { file: 'workshop-sebaku-2.jpg', alt: '세바쿠 쿠키 반죽과 베이킹 준비 모습' },
+        { file: 'workshop-sebaku-3.jpg', alt: '학교 장터에서 세바쿠 쿠키를 소개하는 모습' },
+      ],
+    },
+    farmer: {
+      eyebrow: 'romantic farmer workshop',
+      subtitle: '자연을 사랑하고 다스리는 작업장',
+      tagline: '생태 감수성 · 협동 · 책임',
+      quote: {
+        text: '“하나님이 그들에게 복을 주시며 하나님이 그들에게 이르시되 생육하고 번성하여 땅에 충만하라, 땅을 정복하라, 바다의 물고기와 하늘의 새와 땅에 움직이는 모든 생물을 다스리라 하시니라”',
+        source: '구약성경 창세기 1장 28절 (개역개정)',
+      },
+      paragraphs: [
+        '낭만농부는 위의 말씀을 따라 자연의 일부로서 자연을 사랑하고 다스리는 법을 배웁니다.',
+        '따라서 저희는 농산물에 농약을 뿌리지 않고 자연 그대로의 모습을 가꾸며 자연의 순환을 직접 겪어봅니다. 저희가 제작하여 판매하는 설거지 세트 또한 이러한 가치를 담았습니다. 자연 분해가 용이한 천연 수세미와 쌀겨 발효액을 담아 제작해 피부와 자연에 부담 없는 고체 세제를 함께 구성하여 저희를 응원해 주시는 후원자분들의 일상에서도 자연사랑이 묻어날 수 있도록 늘 고심하고 있습니다.',
+        '저희는 이러한 자연사랑을 통해 반대로 자연이 우리에게 주는 가르침을 발견합니다. 자연의 순환을 지켜보며 세상의 아름다움을 느끼고, 땀 흘리며 일해보는 경험을 통해 노동의 값짐을 이해합니다.',
+        '무엇보다 큰 배움은 바로 생명을 아끼는 법을 배우는 것입니다. 사랑을 담아 소중하게 가꿔주지 않으면 쉬이 병들고 죽어버리는 농작물을 가꿔보며 한 생명에게 조심스럽게 다가가고 사랑으로 종노릇해보는 경험을 통해 샬롬자유학교의 사랑을 직접 경험으로 배웁니다.',
+      ],
+      closing: '생명을 사랑하고 아껴보는 작업장. 우리의 삶의 터를 자연친화적으로 꾸려나가는 작업장. 그것이 낭만농부가 추구하는 낭만있는 삶입니다.',
+      gallery: [
+        { file: 'workshop-farmer-1.jpg', alt: '낭만농부 작업장 활동 모습' },
+        { file: 'workshop-farmer-2.jpg', alt: '자연 그대로의 농작물을 가꾸는 낭만농부' },
+        { file: 'workshop-farmer-3.jpg', alt: '온실과 밭에서 함께 일하는 학생들' },
+      ],
+    },
+    silso: {
+      eyebrow: 'silso workshop',
+      subtitle: '실로 미소를 드립니다',
+      tagline: '기획 · 수공예 · 디자인',
+      quote: null,
+      paragraphs: [],
+      closing: '',
+      gallery: [
+        { file: 'workshop-silso-1.jpg', alt: '실소 작업장에서 손뜨개 작품을 만드는 모습' },
+        { file: 'workshop-silso-2.jpg', alt: '실소 수공예 소품 제작 과정' },
+        { file: 'workshop-silso-3.jpg', alt: '정성스럽게 완성된 실소 작품들' },
+      ],
+    },
+  };
+
   const workshopPhotos = new Map([
     ['cookie', { file: 'cookies.jpg', width: 1200, height: 1600, alt: '노릇하게 구운 쿠키' }],
     ['cookie-choco', { file: 'sebaku-walnut-choco.jpg', width: 1200, height: 900, alt: '세바쿠 호두초코쿠키(5개입)' }],
@@ -234,7 +289,7 @@
   function header(active) {
     const aboutLinks = [
       '<a href="#about">소개 전체 보기</a>',
-      ...workshops.map(({ id, name }) => `<a href="#about?workshop=${id}">${escapeHTML(name)}</a>`),
+      ...workshops.map(({ id, name }) => `<a href="#workshop/${id}">${escapeHTML(name)}</a>`),
     ];
     const productLinks = [
       '<a href="#products">상품 전체 보기</a>',
@@ -336,7 +391,7 @@
   function about() {
     return `${pageHero('콩네상점 소개', '일을 통해 자립의 힘을 기르고, 함께 만든 가치를 이웃과 나눕니다.')}
       <section class="section"><div class="container about-intro"><div><span class="eyebrow">learning through work</span><h2>삶에 필요한 힘을<br>직접 해보며 배웁니다</h2><p>${escapeHTML(state.content.aboutIntro || DEFAULT_CONTENT.aboutIntro)}</p><p>함께 일하고 서로의 생각을 나누는 과정에서 책임감과 협력, 문제를 해결하는 힘도 자라납니다.</p><a class="button button-dark button-small" href="#products">학생들의 상품 만나기 ${icon.arrow}</a></div><div class="about-illustration"><img class="about-photo" src="images/about-workshop.jpg" width="1200" height="750" alt="학생들이 함께 쿠키 반죽을 만들고 있는 모습" loading="lazy" decoding="async"></div></div></section>
-      <section class="section section-soft"><div class="container"><div class="section-heading"><div><span class="eyebrow">student workshops</span><h2>세 가지 작업장</h2></div><p>학생들은 각자의 적성과 관심에 맞는 작업장에서 실제적인 활동을 펼칩니다.</p></div><div class="workshop-detail-grid">${workshops.map((w) => `<article class="workshop-detail" id="workshop-${w.id}"><div class="tile-art">${shopImage(w.art, `${w.name} 작업장`)}</div><div class="workshop-detail-body"><span class="eyebrow">${escapeHTML(w.name)}</span><h3>${escapeHTML(w.title)}</h3><p>${escapeHTML(w.summary)}</p><p class="tagline">${w.id === 'sebaku' ? '위생 · 품질 · 고객 응대' : w.id === 'silso' ? '기획 · 수공예 · 디자인' : '생태 감수성 · 협동 · 책임'}</p></div></article>`).join('')}</div></div></section>
+      <section class="section section-soft"><div class="container"><div class="section-heading"><div><span class="eyebrow">student workshops</span><h2>세 가지 작업장</h2></div><p>학생들은 각자의 적성과 관심에 맞는 작업장에서 실제적인 활동을 펼칩니다. 각 작업장을 눌러 자세한 이야기를 만나보세요.</p></div><div class="workshop-detail-grid">${workshops.map((w) => `<a class="workshop-detail workshop-detail-link" id="workshop-${w.id}" href="#workshop/${w.id}"><div class="tile-art">${shopImage(w.art, `${w.name} 작업장`)}</div><div class="workshop-detail-body"><span class="eyebrow">${escapeHTML(w.name)}</span><h3>${escapeHTML(w.title)}</h3><p>${escapeHTML(w.summary)}</p><div class="workshop-detail-foot"><p class="tagline">${w.id === 'sebaku' ? '위생 · 품질 · 고객 응대' : w.id === 'silso' ? '기획 · 수공예 · 디자인' : '생태 감수성 · 협동 · 책임'}</p><span class="workshop-more">소개 보기 ${icon.arrow}</span></div></div></a>`).join('')}</div></div></section>
       <section class="section"><div class="container"><div class="section-heading"><div><span class="eyebrow">what we learn</span><h2>일을 통해 배우는 가치</h2></div></div><div class="value-grid">
         <article class="value-card">${icon.hand}<h3>노동의 가치</h3><p>땀 흘려 일하고 완성하는 과정의 소중함을 경험해요.</p></article>
         <article class="value-card">${icon.leaf}<h3>자립과 책임</h3><p>시작부터 마무리까지 맡은 일을 스스로 책임져요.</p></article>
@@ -344,6 +399,35 @@
         <article class="value-card">${icon.heart}<h3>공동체와 협력</h3><p>서로 소통하고 협력하며 건강한 관계를 맺어요.</p></article>
       </div></div></section>
       <section class="section section-soft"><div class="container"><div class="event-card"><div class="event-copy"><span class="eyebrow">annual event</span><h2>꿈을꾸시게</h2><p>학생들이 주축이 되어 직접 만든 물품을 소개하고 공연을 나누는 축제형 마켓입니다. 수익은 학생들의 배움과 주제학습여행을 위한 재원 마련에 보탬이 됩니다. 일정과 운영 내용은 해마다 달라질 수 있습니다.</p><a class="button button-outline button-small" href="#contact">행사 문의하기 ${icon.arrow}</a></div><div class="event-visual">${illustration('craft', '학생들이 만든 공예품')}</div></div></div></section>`;
+  }
+
+  function workshopPage(id) {
+    const workshop = workshops.find((w) => w.id === id);
+    const story = workshop ? WORKSHOP_STORIES[workshop.id] : null;
+    if (!workshop || !story) return about();
+    const others = workshops.filter((w) => w.id !== workshop.id);
+    const hasStory = Boolean(story.quote || story.paragraphs.length || story.closing);
+    return `<section class="page-hero"><div class="container page-hero-inner"><div class="page-hero-copy"><span class="eyebrow">${escapeHTML(story.eyebrow)}</span><h1 class="page-title">${escapeHTML(workshop.name)}</h1><p>${escapeHTML(story.subtitle)} · ${escapeHTML(story.tagline)}</p></div><div class="breadcrumb"><a href="#home">홈</a>${icon.right}<a href="#about">소개</a>${icon.right}<span>${escapeHTML(workshop.name)}</span></div></div></section>
+      <section class="section"><div class="container workshop-story-layout">
+        <div class="workshop-story-visual">${shopImage(workshop.art, `${workshop.name} 작업장 대표 사진`, true)}</div>
+        <div class="workshop-story-content">
+          ${story.quote ? `<blockquote class="workshop-quote"><p>${escapeHTML(story.quote.text)}</p><cite>${escapeHTML(story.quote.source)}</cite></blockquote>` : ''}
+          ${story.paragraphs.length ? `<div class="workshop-story-body">${story.paragraphs.map((p) => `<p>${escapeHTML(p)}</p>`).join('')}</div>` : ''}
+          ${story.closing ? `<p class="workshop-closing">${escapeHTML(story.closing)}</p>` : ''}
+          <div class="workshop-story-actions${hasStory ? '' : ' workshop-story-actions-only'}">
+            <a class="button button-dark" href="#products?category=${workshop.id}">${escapeHTML(workshop.name)} 상품 보러가기 ${icon.arrow}</a>
+            <a class="button button-outline" href="#about">콩네상점 소개로 돌아가기</a>
+          </div>
+        </div>
+      </div></section>
+      <section class="section section-soft"><div class="container">
+        <div class="section-heading"><div><span class="eyebrow">workshop moments</span><h2>${escapeHTML(workshop.name)} 활동 모습</h2></div></div>
+        <div class="workshop-gallery">${story.gallery.map((img) => `<figure class="workshop-gallery-item"><img src="images/${escapeHTML(img.file)}" alt="${escapeHTML(img.alt)}" loading="lazy" decoding="async"></figure>`).join('')}</div>
+      </div></section>
+      <section class="section"><div class="container">
+        <div class="section-heading"><div><span class="eyebrow">other workshops</span><h2>다른 작업장 둘러보기</h2></div></div>
+        <div class="workshop-other-grid">${others.map((o) => `<a class="workshop-other-card" href="#workshop/${o.id}"><div class="workshop-other-thumb">${shopImage(o.art, `${o.name} 작업장`)}</div><div class="workshop-other-copy"><span class="eyebrow">${escapeHTML(o.name)}</span><h3>${escapeHTML(o.title)}</h3><span class="workshop-more">소개 보기 ${icon.arrow}</span></div></a>`).join('')}</div>
+      </div></section>`;
   }
 
   function newsPage() {
@@ -807,6 +891,7 @@
     let active = r.page;
     if (r.page === 'home') page = home();
     else if (r.page === 'about') page = about();
+    else if (r.page === 'workshop') { active = 'about'; page = workshopPage(r.id); }
     else if (r.page === 'products') {
       active = 'products';
       const requestedCategory = r.params.get('category');

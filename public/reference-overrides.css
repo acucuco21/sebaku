@@ -42,9 +42,24 @@
   border: 1px solid rgba(250, 248, 243, .14);
   border-radius: var(--radius-lg);
   background:
-    linear-gradient(135deg, rgba(22, 34, 27, .78) 0%, rgba(22, 34, 27, .64) 50%, rgba(22, 34, 27, .74) 100%),
-    url("images/event-market.jpg") center 55% / cover no-repeat;
+    linear-gradient(135deg, rgba(22, 34, 27, .76) 0%, rgba(22, 34, 27, .60) 50%, rgba(22, 34, 27, .72) 100%),
+    url("images/hero-about.jpg") center 48% / cover no-repeat;
   box-shadow: var(--shadow-md);
+}
+.hero[data-slide-index="1"] {
+  background:
+    linear-gradient(135deg, rgba(22, 34, 27, .76) 0%, rgba(22, 34, 27, .60) 50%, rgba(22, 34, 27, .72) 100%),
+    url("images/hero-products.jpg") center 50% / cover no-repeat;
+}
+.hero[data-slide-index="2"] {
+  background:
+    linear-gradient(135deg, rgba(22, 34, 27, .74) 0%, rgba(22, 34, 27, .58) 50%, rgba(22, 34, 27, .70) 100%),
+    url("images/hero-school.jpg") center 46% / cover no-repeat;
+}
+.hero[data-slide-index="3"] {
+  background:
+    linear-gradient(135deg, rgba(22, 34, 27, .76) 0%, rgba(22, 34, 27, .60) 50%, rgba(22, 34, 27, .72) 100%),
+    url("images/hero-news.jpg") center 50% / cover no-repeat;
 }
 .hero[data-external="instagram"] {
   background:

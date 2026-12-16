@@ -37,13 +37,17 @@
 
   const workshopPhotos = new Map([
     ['cookie', { file: 'cookies.jpg', width: 1200, height: 1600, alt: '노릇하게 구운 쿠키' }],
+    ['cookie-choco', { file: 'sebaku-walnut-choco.jpg', width: 1200, height: 900, alt: '세바쿠 호두초코쿠키(5개입)' }],
+    ['cookie-cranberry', { file: 'sebaku-walnut-cranberry.jpg', width: 1200, height: 900, alt: '세바쿠 호두크렌베리쿠키(5개입)' }],
     ['farm', { file: 'produce.jpg', width: 1600, height: 1200, alt: '접시에 담은 고추와 방울토마토' }],
+    ['eco-set', { file: 'farmer-eco-set.jpg', width: 1200, height: 900, alt: '낭만농부 친환경 설거지 세트' }],
     ['craft', { file: 'silso.jpg', width: 1200, height: 1600, alt: '푸른 실로 뜬 꽃 장식' }],
-    ['craft-doll', { file: 'silso-doll.jpg', width: 1200, height: 1600, alt: '실소 인형 키링' }],
+    ['craft-doll', { file: 'silso-doll.jpg', width: 1200, height: 1600, alt: '실소 천사 키링' }],
+    ['craft-moru', { file: 'silso-moru.jpg', width: 1200, height: 1200, alt: '실소 모루인형' }],
     ['craft-clover', { file: 'silso-clover.jpg', width: 1200, height: 1600, alt: '실소 클로버 키링' }],
     ['craft-butterfly', { file: 'silso-butterfly.jpg', width: 1200, height: 1600, alt: '실소 나비 키링' }],
     ['craft-blanket', { file: 'silso-blanket.jpg', width: 1200, height: 1600, alt: '실소 손뜨개 담요' }],
-    ['craft-coaster', { file: 'silso-coaster.jpg', width: 1200, height: 1600, alt: '실소 꽃컵받침' }],
+    ['craft-cupholder', { file: 'silso-cupholder.jpg', width: 1200, height: 1600, alt: '실소 컵홀더' }],
     ['craft-hat', { file: 'silso-hat.jpg', width: 1200, height: 1600, alt: '실소 모자 키링' }],
   ]);
 

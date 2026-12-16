@@ -46,6 +46,11 @@
     url("images/event-market.jpg") center 55% / cover no-repeat;
   box-shadow: var(--shadow-md);
 }
+.hero[data-external="instagram"] {
+  background:
+    linear-gradient(135deg, rgba(16, 26, 22, .68) 0%, rgba(16, 26, 22, .52) 50%, rgba(16, 26, 22, .64) 100%),
+    url("images/hero-instagram.jpg") center 40% / cover no-repeat;
+}
 .hero::before {
   content: '';
   position: absolute;

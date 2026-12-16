@@ -16,7 +16,7 @@
     homeSlogan: '학생의 손으로 만들고, 배움의 가치를 나눕니다',
     links: {
       school: '',
-      instagram: '',
+      instagram: 'https://www.instagram.com/shalom_freedom/',
     },
     event: {
       title: '꿈을꾸시게',
@@ -324,7 +324,7 @@
         <button class="hero-arrow hero-arrow-next" type="button" data-action="slide-next" aria-label="다음 배너">${icon.right}</button>
       </div>` : '';
     return `${heading}<section class="hero-wrap" aria-roledescription="캐러셀" aria-label="콩네상점 안내 배너">
-      <div class="hero">${slideCopy(slides[state.slide])}</div>${controls}
+      <div class="hero" data-external="${escapeHTML(slides[state.slide].external || '')}">${slideCopy(slides[state.slide])}</div>${controls}
       <div class="visually-hidden hero-announcement" aria-live="polite"></div>
     </section>${homeSections()}`;
   }
@@ -895,6 +895,8 @@
       oldCopy.insertAdjacentHTML('afterend', slideCopy(slides[next], index < state.slide));
       oldCopy.remove();
       state.slide = next;
+      const heroBox = hero.querySelector('.hero');
+      if (heroBox) heroBox.dataset.external = slides[next].external || '';
       hero.querySelectorAll('.hero-dot').forEach((dot) => dot.setAttribute('aria-current', String(Number(dot.dataset.index) === next)));
       if (restoreFocus) {
         const focusTarget = hero.querySelector('.hero-copy a') || hero.querySelector('.hero-arrow-next');

@@ -1111,16 +1111,33 @@
       event.preventDefault(); form.reset(); toast('문의는 실제 전송되지 않았어요. 운영 연결 전 데모입니다.');
     } else if (form.dataset.form === 'auth') {
       event.preventDefault(); if (!form.reportValidity()) return;
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn?.disabled) return;
+      const originalLabel = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = state.authMode === 'signup' ? '가입 중...' : '로그인 중...'; }
       const formData = new FormData(form);
       const endpoint = state.authMode === 'signup' ? '/api/auth/signup' : '/api/auth/login';
       try {
         const result = await api(endpoint, { method: 'POST', body: JSON.stringify({ username: formData.get('username'), password: formData.get('password') }) });
         state.user = result.user; state.csrfToken = result.csrfToken;
-        await refreshServerState();
-        if (state.user.role === 'admin' && state.user.mustChangePassword) location.hash = '#manage';
-        else location.hash = state.user.role === 'admin' ? '#manage' : '#account';
+        if (isAdmin()) {
+          const [productData, orderData] = await Promise.all([
+            api('/api/admin/products'), api('/api/admin/orders'),
+          ]);
+          state.adminProducts = productData.products;
+          state.orders = orderData.orders;
+          location.hash = '#manage';
+        } else {
+          state.adminProducts = [];
+          state.orders = [];
+          state.editingId = null;
+          location.hash = '#account';
+        }
         render(); toast(state.authMode === 'signup' ? '회원가입이 완료되었습니다.' : '로그인했습니다.');
-      } catch (error) { toast(error.message); }
+      } catch (error) {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalLabel; }
+        toast(error.message);
+      }
     } else if (form.dataset.form === 'change-password') {
       event.preventDefault(); if (!form.reportValidity()) return;
       const formData = new FormData(form);

@@ -6,7 +6,11 @@ import {
   addAuditToDb,
   createOrderInDb,
   deleteSessionFromDb,
+  getPublicContent,
+  getPublicProducts,
   getSessionFromDb,
+  getSessionWithUserFromDb,
+  getUserByUsernameFromDb,
   loadStore,
   saveSessionToDb,
   updateContentInDb,
@@ -317,28 +321,69 @@ export default async function handler(req, res) {
       return send(res, 403, { error: '허용되지 않은 출처입니다.' });
     }
 
+    if (method === 'GET' && path === '/api/products') {
+      const products = await getPublicProducts();
+      return send(res, 200, { products });
+    }
+
+    if (method === 'GET' && path === '/api/content') {
+      const content = await getPublicContent();
+      return send(res, 200, { ...content, orderEmailEnabled: Boolean(orderMailer) });
+    }
+
+    if (method === 'GET' && path === '/api/session') {
+      const cookie = req.headers.cookie || '';
+      const match = cookie.split(';').map((part) => part.trim()).find((part) => part.startsWith(`${COOKIE_NAME}=`));
+      const sid = match ? match.slice(COOKIE_NAME.length + 1) : '';
+      const sessionData = sid ? await getSessionWithUserFromDb(sid) : null;
+      if (sessionData?.session) {
+        return send(res, 200, {
+          user: publicUser(sessionData.user),
+          csrfToken: sessionData.session.csrf,
+          accountingDemo: false,
+        });
+      }
+      const created = await createAndSetSession(res, null);
+      return send(res, 200, {
+        user: null,
+        csrfToken: created.csrf,
+        accountingDemo: false,
+      });
+    }
+
+    if (method === 'POST' && path === '/api/auth/login') {
+      const body = await readBody(req);
+      const username = validText(body.username, 100, '아이디', true);
+      const key = `${req.socket?.remoteAddress || 'unknown'}:${username.toLowerCase()}`;
+      if (rateLimited(key)) {
+        return send(res, 429, { error: '로그인 시도가 많습니다. 잠시 후 다시 시도해 주세요.' });
+      }
+      const found = await getUserByUsernameFromDb(username);
+      if (!found || found.demoOnly || !passwordMatches(String(body.password || ''), found)) {
+        return send(res, 401, { error: '아이디 또는 비밀번호를 확인해 주세요.' });
+      }
+      loginAttempts.delete(key);
+      const nextSession = await createAndSetSession(res, found);
+      return send(res, 200, { user: publicUser(found), csrfToken: nextSession.csrf });
+    }
+
+    if (method === 'POST' && path === '/api/auth/logout') {
+      const session = await cookieSession(req);
+      if (!requireCsrf(req, res, session)) return;
+      if (session?.id) await deleteSessionFromDb(session.id);
+      return send(
+        res,
+        200,
+        { ok: true },
+        { 'set-cookie': `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${IS_PROD ? '; Secure' : ''}` }
+      );
+    }
+
     const store = await loadStore();
     await ensureBootstrapAdmin(store);
 
     const session = await cookieSession(req);
     const user = currentUser(store, session);
-
-    if (method === 'GET' && path === '/api/session') {
-      const currentSession = session || (await createAndSetSession(res, null));
-      return send(res, 200, {
-        user: publicUser(user),
-        csrfToken: currentSession.csrf,
-        accountingDemo: false,
-      });
-    }
-
-    if (method === 'GET' && path === '/api/products') {
-      return send(res, 200, { products: store.products.filter(isVisible).map(publicProduct) });
-    }
-
-    if (method === 'GET' && path === '/api/content') {
-      return send(res, 200, { ...store.content, orderEmailEnabled: Boolean(orderMailer) });
-    }
 
     if (method === 'POST' && path === '/api/auth/signup') {
       const body = await readBody(req);
@@ -360,33 +405,6 @@ export default async function handler(req, res) {
       await upsertUserInDb(created);
       const nextSession = await createAndSetSession(res, created);
       return send(res, 201, { user: publicUser(created), csrfToken: nextSession.csrf });
-    }
-
-    if (method === 'POST' && path === '/api/auth/login') {
-      const body = await readBody(req);
-      const username = validText(body.username, 100, '아이디', true);
-      const key = `${req.socket?.remoteAddress || 'unknown'}:${username.toLowerCase()}`;
-      if (rateLimited(key)) {
-        return send(res, 429, { error: '로그인 시도가 많습니다. 잠시 후 다시 시도해 주세요.' });
-      }
-      const found = store.users.find((entry) => entry.username.toLowerCase() === username.toLowerCase());
-      if (!found || found.demoOnly || !passwordMatches(String(body.password || ''), found)) {
-        return send(res, 401, { error: '아이디 또는 비밀번호를 확인해 주세요.' });
-      }
-      loginAttempts.delete(key);
-      const nextSession = await createAndSetSession(res, found);
-      return send(res, 200, { user: publicUser(found), csrfToken: nextSession.csrf });
-    }
-
-    if (method === 'POST' && path === '/api/auth/logout') {
-      if (!requireCsrf(req, res, session)) return;
-      if (session?.id) await deleteSessionFromDb(session.id);
-      return send(
-        res,
-        200,
-        { ok: true },
-        { 'set-cookie': `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${IS_PROD ? '; Secure' : ''}` }
-      );
     }
 
     if (method === 'POST' && path === '/api/auth/change-password') {

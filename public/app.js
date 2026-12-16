@@ -39,6 +39,12 @@
     ['cookie', { file: 'cookies.jpg', width: 1200, height: 1600, alt: '노릇하게 구운 쿠키' }],
     ['farm', { file: 'produce.jpg', width: 1600, height: 1200, alt: '접시에 담은 고추와 방울토마토' }],
     ['craft', { file: 'silso.jpg', width: 1200, height: 1600, alt: '푸른 실로 뜬 꽃 장식' }],
+    ['craft-doll', { file: 'silso-doll.jpg', width: 1200, height: 1600, alt: '실소 인형 키링' }],
+    ['craft-clover', { file: 'silso-clover.jpg', width: 1200, height: 1600, alt: '실소 클로버 키링' }],
+    ['craft-butterfly', { file: 'silso-butterfly.jpg', width: 1200, height: 1600, alt: '실소 나비 키링' }],
+    ['craft-blanket', { file: 'silso-blanket.jpg', width: 1200, height: 1600, alt: '실소 손뜨개 담요' }],
+    ['craft-coaster', { file: 'silso-coaster.jpg', width: 1200, height: 1600, alt: '실소 꽃컵받침' }],
+    ['craft-hat', { file: 'silso-hat.jpg', width: 1200, height: 1600, alt: '실소 모자 키링' }],
   ]);
 
   const icon = {

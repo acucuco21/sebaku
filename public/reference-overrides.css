@@ -42,8 +42,8 @@
   border: 1px solid rgba(250, 248, 243, .14);
   border-radius: var(--radius-lg);
   background:
-    radial-gradient(circle at 18% 20%, rgba(182, 152, 123, .16), transparent 54%),
-    linear-gradient(135deg, var(--hero-bg) 0%, var(--hero-bg-end) 100%);
+    linear-gradient(135deg, rgba(22, 34, 27, .78) 0%, rgba(22, 34, 27, .64) 50%, rgba(22, 34, 27, .74) 100%),
+    url("images/event-market.jpg") center 55% / cover no-repeat;
   box-shadow: var(--shadow-md);
 }
 .hero::before {
@@ -60,6 +60,7 @@
   margin: 0 auto;
   text-align: center;
   overflow-wrap: anywhere;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .40);
   animation: carousel-enter .42s var(--ease-out) both;
 }
 .hero-copy-back { --slide-offset: -24px; }

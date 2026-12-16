@@ -324,7 +324,7 @@
         <button class="hero-arrow hero-arrow-next" type="button" data-action="slide-next" aria-label="다음 배너">${icon.right}</button>
       </div>` : '';
     return `${heading}<section class="hero-wrap" aria-roledescription="캐러셀" aria-label="콩네상점 안내 배너">
-      <div class="hero" data-external="${escapeHTML(slides[state.slide].external || '')}">${slideCopy(slides[state.slide])}</div>${controls}
+      <div class="hero" data-slide-index="${state.slide}" data-external="${escapeHTML(slides[state.slide].external || '')}">${slideCopy(slides[state.slide])}</div>${controls}
       <div class="visually-hidden hero-announcement" aria-live="polite"></div>
     </section>${homeSections()}`;
   }
@@ -896,7 +896,10 @@
       oldCopy.remove();
       state.slide = next;
       const heroBox = hero.querySelector('.hero');
-      if (heroBox) heroBox.dataset.external = slides[next].external || '';
+      if (heroBox) {
+        heroBox.dataset.slideIndex = String(next);
+        heroBox.dataset.external = slides[next].external || '';
+      }
       hero.querySelectorAll('.hero-dot').forEach((dot) => dot.setAttribute('aria-current', String(Number(dot.dataset.index) === next)));
       if (restoreFocus) {
         const focusTarget = hero.querySelector('.hero-copy a') || hero.querySelector('.hero-arrow-next');

@@ -57,7 +57,7 @@
       gallery: [
         { file: 'workshop-sebaku-1.jpg', alt: '세바쿠 작업장에서 쿠키를 만드는 학생들' },
         { file: 'workshop-sebaku-2.jpg', alt: '세바쿠 쿠키 반죽과 베이킹 준비 모습' },
-        { file: 'workshop-sebaku-3.jpg', alt: '학교 장터에서 세바쿠 쿠키를 소개하는 모습' },
+        { file: 'workshop-sebaku-3.jpg', alt: '세바쿠 작업장에서 쿠키 반죽을 팬닝하는 모습' },
       ],
     },
     farmer: {

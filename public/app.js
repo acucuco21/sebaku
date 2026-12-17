@@ -78,7 +78,7 @@
       gallery: [
         { file: 'workshop-farmer-1.jpg', alt: '낭만농부 작업장 활동 모습' },
         { file: 'workshop-farmer-2.jpg', alt: '자연 그대로의 농작물을 가꾸는 낭만농부' },
-        { file: 'workshop-farmer-3.jpg', alt: '온실과 밭에서 함께 일하는 학생들' },
+        { file: 'workshop-farmer-3.jpg', alt: '낭만농부 야외 나무 관리 활동 모습' },
       ],
     },
     silso: {

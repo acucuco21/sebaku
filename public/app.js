@@ -86,6 +86,7 @@
       eyebrow: 'silso workshop',
       subtitle: '손끝의 정성으로 미소를 건네는 작업장',
       tagline: '기획 · 수공예 · 디자인',
+      coverPhoto: 'workshop-silso-cover.jpg',
       quote: {
         text: '“실로 미소를 드립니다.”',
         source: '실소',
@@ -98,9 +99,9 @@
       ],
       closing: '서두르지 않고 차분히 손끝의 인내를 배우는 작업장. 누군가의 바쁜 하루에 잠깐의 쉼과 미소를 건네는 작업장. 모두가 실로 미소 지을 수 있기를 꿈꾸는 것, 그것이 실소가 작품을 만드는 이유입니다.',
       gallery: [
-        { file: 'workshop-silso-1.jpg', alt: '실소 작업장에서 손뜨개 작품을 만드는 모습' },
-        { file: 'workshop-silso-2.jpg', alt: '실소 수공예 소품 제작 과정' },
-        { file: 'workshop-silso-3.jpg', alt: '정성스럽게 완성된 실소 작품들' },
+        { file: 'workshop-silso-1.jpg', alt: '실소 작업장에서 함께 코바늘 뜨개질을 하는 학생들' },
+        { file: 'workshop-silso-2.jpg', alt: '선생님과 함께 실소 수공예 소품을 만드는 모습' },
+        { file: 'workshop-silso-3.jpg', alt: '초록색 실로 한 코씩 뜨개질을 이어가는 손길' },
       ],
     },
   };

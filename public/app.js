@@ -64,6 +64,7 @@
       eyebrow: 'romantic farmer workshop',
       subtitle: '자연을 사랑하고 다스리는 작업장',
       tagline: '생태 감수성 · 협동 · 책임',
+      coverPhoto: 'workshop-farmer-cover.jpg',
       quote: {
         text: '“하나님이 그들에게 복을 주시며 하나님이 그들에게 이르시되 생육하고 번성하여 땅에 충만하라, 땅을 정복하라, 바다의 물고기와 하늘의 새와 땅에 움직이는 모든 생물을 다스리라 하시니라”',
         source: '구약성경 창세기 1장 28절 (개역개정)',
@@ -428,7 +429,7 @@
     const hasStory = Boolean(story.quote || story.paragraphs.length || story.closing);
     return `<section class="page-hero page-hero-photo" style="--page-hero-img: url('images/workshop-${workshop.id}-1.jpg')"><div class="container page-hero-inner"><div class="page-hero-copy"><span class="eyebrow">${escapeHTML(story.eyebrow)}</span><h1 class="page-title">${escapeHTML(workshop.name)}</h1><p>${escapeHTML(story.subtitle)} · ${escapeHTML(story.tagline)}</p></div><div class="breadcrumb"><a href="#home">홈</a>${icon.right}<a href="#about">소개</a>${icon.right}<span>${escapeHTML(workshop.name)}</span></div></div></section>
       <section class="section"><div class="container workshop-story-layout">
-        <div class="workshop-story-visual">${shopImage(workshop.art, `${workshop.name} 작업장 대표 사진`, true)}</div>
+        <div class="workshop-story-visual">${story.coverPhoto ? `<img class="shop-photo" src="images/${escapeHTML(story.coverPhoto)}" alt="${escapeHTML(workshop.name)} 작업장 대표 사진" decoding="async">` : shopImage(workshop.art, `${workshop.name} 작업장 대표 사진`, true)}</div>
         <div class="workshop-story-content">
           ${story.quote ? `<blockquote class="workshop-quote"><p>${escapeHTML(story.quote.text)}</p><cite>${escapeHTML(story.quote.source)}</cite></blockquote>` : ''}
           ${story.paragraphs.length ? `<div class="workshop-story-body">${story.paragraphs.map((p) => `<p>${escapeHTML(p)}</p>`).join('')}</div>` : ''}

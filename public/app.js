@@ -21,7 +21,7 @@
   const SITE_CONFIG = {
     homeSlogan: '학생의 손으로 만들고, 배움의 가치를 나눕니다',
     links: {
-      school: '',
+      school: 'https://www.shalomfree.kr/',
       instagram: 'https://www.instagram.com/shalom_freedom/',
     },
     event: {

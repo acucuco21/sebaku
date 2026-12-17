@@ -4,7 +4,13 @@
   const CART_KEY = 'kongne-demo-cart-v1';
 
   const DEFAULT_CONTENT = {
-    aboutIntro: '콩네상점은 학생들이 상품을 기획하고, 손으로 만들고, 판매와 홍보, 수익금 관리까지 경험하며 자립과 노동의 가치를 배우는 교육 프로그램입니다.',
+    aboutIntro: [
+      '샬롬자유학교는 ‘노작교육’과 ‘자립의 경험’을 소중히 여기며 학생 작업장 <콩네상점>을 운영하고 있습니다. 매주 다섯 시간 가까이 이어지는 노동을 통해 학생들은 땀 흘려 수고하는 삶의 유익을 직접 겪고, 몸과 마음을 함께 돌보며 자라납니다. 공부만 잘해 좋은 대학에 가는 것이 인생의 전부가 아님을 깨닫고, 우리 주변에서 땀 흘려 일하시는 분들에 대한 감사와 존경을 배우는 일은 선택이 아니라 꼭 필요한 배움입니다.',
+      '이곳을 단순한 ‘작업장’이 아니라 ‘콩네상점’이라 부르는 이유는, 배움이 물건을 만드는 데서 끝나지 않기 때문입니다. 세바쿠(제과)·낭만농부(농작물과 친환경 생활용품)·실소(수공예) 세 작업장에서 학생들은 상품 기획부터 재료 구입과 재고 관리, 제작, 홍보와 후원 관리, 판매와 배송까지 전 과정을 직접 맡아 꾸려나갑니다.',
+      '물론 처음부터 매끄럽지는 않습니다. 재고를 놓쳐 재료 없이 수업을 맞거나, 학기 초 쿠키를 태우고, 심어둔 작물을 잡초와 함께 뽑아버리는 시행착오도 겪습니다. 하지만 이런 실수와 실패 역시 배움의 시간으로 받아들이며, 저희는 이 과정을 ‘재미있게 실수하고 안전하게 실패하기’라고 부릅니다. 서툰 손으로 끝까지 다시 해 보며 학생들은 자연스럽게 인내와 절제를 익혀갑니다.',
+      '매년 열리는 일일카페와 학교 장터에서는 학생들이 직접 만든 물품을 선보이고 공연도 함께 나누며 손님들과 만납니다. 내가 만든 물건이 누군가의 일상에 쓰이는 모습을 보며 자부심을 느끼고, 관객과 어우러지며 자존감을 키웁니다. 이렇게 모은 수익금은 외부 기부가 아니라 학생들이 3학기에 떠나는 ‘주제학습여행(자립여행)’ 경비를 스스로 마련하는 데 쓰입니다.',
+      '주제학습여행에서 학생들은 마을경제 단체와 노동 현장, 국회와 지방의회·주민자치회 등 삶의 대안을 실천하는 현장을 직접 찾아가 배우며 시야를 넓힙니다. 교육은 시험 보는 기계를 만드는 일이 아니라 삶의 힘을 기르고 오늘을 행복하게 살아가기 위한 것이라 믿기에, 샬롬자유학교 학생들은 오늘도 콩네상점에서 즐겁게 ‘일’을 합니다.',
+    ].join('\n\n'),
     links: { school: '', instagram: '' },
     events: [],
     banners: [],
@@ -398,8 +404,12 @@
   }
 
   function about() {
+    const introParagraphs = String(state.content.aboutIntro || DEFAULT_CONTENT.aboutIntro)
+      .split(/\n{2,}/)
+      .map((part) => part.trim())
+      .filter(Boolean);
     return `${pageHero('콩네상점 소개', '일을 통해 자립의 힘을 기르고, 함께 만든 가치를 이웃과 나눕니다.', '콩네상점 소개', 'page-hero-about.jpg')}
-      <section class="section"><div class="container about-intro"><div><span class="eyebrow">learning through work</span><h2>삶에 필요한 힘을<br>직접 해보며 배웁니다</h2><p>${escapeHTML(state.content.aboutIntro || DEFAULT_CONTENT.aboutIntro)}</p><p>함께 일하고 서로의 생각을 나누는 과정에서 책임감과 협력, 문제를 해결하는 힘도 자라납니다.</p><a class="button button-dark button-small" href="#products">학생들의 상품 만나기 ${icon.arrow}</a></div><div class="about-illustration"><img class="about-photo" src="images/about-workshop.jpg" width="1200" height="750" alt="학생들이 함께 쿠키 반죽을 만들고 있는 모습" loading="lazy" decoding="async"></div></div></section>
+      <section class="section"><div class="container about-intro"><div class="about-intro-copy"><span class="eyebrow">learning through work</span><h2>삶에 필요한 힘을<br>직접 해보며 배웁니다</h2><div class="about-intro-body">${introParagraphs.map((p) => `<p>${escapeHTML(p)}</p>`).join('')}</div><a class="button button-dark button-small" href="#products">학생들의 상품 만나기 ${icon.arrow}</a></div><div class="about-illustration"><img class="about-photo" src="images/about-workshop.jpg" width="1200" height="750" alt="학생들이 함께 쿠키 반죽을 만들고 있는 모습" loading="lazy" decoding="async"></div></div></section>
       <section class="section section-soft"><div class="container"><div class="section-heading"><div><span class="eyebrow">student workshops</span><h2>세 가지 작업장</h2></div><p>학생들은 각자의 적성과 관심에 맞는 작업장에서 실제적인 활동을 펼칩니다. 각 작업장을 눌러 자세한 이야기를 만나보세요.</p></div><div class="workshop-detail-grid">${workshops.map((w) => `<a class="workshop-detail workshop-detail-link" id="workshop-${w.id}" href="#workshop/${w.id}"><div class="tile-art">${shopImage(w.art, `${w.name} 작업장`)}</div><div class="workshop-detail-body"><span class="eyebrow">${escapeHTML(w.name)}</span><h3>${escapeHTML(w.title)}</h3><p>${escapeHTML(w.summary)}</p><div class="workshop-detail-foot"><p class="tagline">${w.id === 'sebaku' ? '위생 · 품질 · 고객 응대' : w.id === 'silso' ? '기획 · 수공예 · 디자인' : '생태 감수성 · 협동 · 책임'}</p><span class="workshop-more">소개 보기 ${icon.arrow}</span></div></div></a>`).join('')}</div></div></section>
       <section class="section"><div class="container"><div class="section-heading"><div><span class="eyebrow">what we learn</span><h2>일을 통해 배우는 가치</h2></div></div><div class="value-grid">
         <article class="value-card">${icon.hand}<h3>노동의 가치</h3><p>땀 흘려 일하고 완성하는 과정의 소중함을 경험해요.</p></article>

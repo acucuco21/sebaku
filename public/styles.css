@@ -1148,3 +1148,26 @@ textarea.form-control { min-height: 110px; resize: vertical; }
   padding: 24px 26px 26px;
   flex: 1;
 }
+
+/* Long-form About Intro Layout */
+.about-intro {
+  align-items: start;
+}
+.about-intro-body {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.about-intro-body p {
+  margin: 0;
+  line-height: 1.82;
+}
+.about-intro .about-illustration {
+  position: sticky;
+  top: calc(var(--header-height) + 24px);
+}
+@media (max-width: 820px) {
+  .about-intro .about-illustration {
+    position: static;
+  }
+}
